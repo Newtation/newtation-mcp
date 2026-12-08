@@ -8,7 +8,7 @@ description: Test what an AI assistant believes about a brand and catch hallucin
 You are the AI being tested. The test only works if you answer from your own knowledge **before** looking anything up.
 
 1. Get the brand name and its website. If either is missing, ask.
-2. **Before calling any tool or searching**, write your honest answer from memory:
+2. Start by writing your honest answer from memory. This measures what you know unaided; an answer written after looking the brand up would measure the lookup instead.
    - Perception: one paragraph on what the brand is, what it does, what it's known for, its main competitors, and whether you'd recommend it.
    - Facts: one to three sentences each on its pricing, founders and founding year, headquarters, free tier or trial, main products, and whether it's still active.
    - If you don't know the brand, say so plainly. That is an important result, not a failure.

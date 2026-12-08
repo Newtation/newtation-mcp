@@ -6,6 +6,7 @@ declare namespace Cloudflare {
   interface Env {
     MCP_OBJECT: DurableObjectNamespace<import("./src/index").NewtationMCP>;
     TARGET_RATE_LIMITER: RateLimit;
+    OPENAI_APPS_CHALLENGE: string;
   }
 }
 interface Env extends Cloudflare.Env {}

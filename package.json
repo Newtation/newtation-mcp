@@ -36,6 +36,7 @@
     "start": "wrangler dev",
     "cf-typegen": "wrangler types",
     "type-check": "tsc --noEmit",
+    "package:chatgpt": "cd plugin && zip -rqX ../newtation-ai-seo-openai-submission.zip plugin.json mcp.json README.md LICENSE skills assets -x '*.DS_Store'",
     "test": "esbuild scripts/test-crawler-access.ts scripts/test-ai-seo-tools.ts --bundle --platform=node --format=esm --outdir=.test-build --log-level=warning && node .test-build/test-crawler-access.js && node .test-build/test-ai-seo-tools.js"
   },
   "dependencies": {

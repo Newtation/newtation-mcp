@@ -146,7 +146,7 @@ newtation-mcp/
 
 ## Privacy & terms
 
-- **Privacy policy:** https://newtation.ai/privacy
+- **Privacy policy:** https://newtation.ai/mcp/privacy/
 - All tools are **read-only**. They fetch the public URLs you ask about (plus that site's robots.txt, sitemap and llms.txt) and look brands up in the public Wikidata and Common Crawl indexes
 - No account is needed and no record is kept of who called a tool
 - No conversation content is logged or persisted

@@ -15,7 +15,7 @@ Use the Newtation connector's tools. If they aren't available, tell the user the
    - `audit_site` on the site: samples up to 20 pages from the sitemap and finds site-wide issues
    - `analyze_citability` and `simulate_llm_crawler` on the homepage and the most important page `audit_site` found (pricing, product or a key guide)
    - `check_entity_presence` with the brand name and site: structured data, sameAs profiles, Wikidata and Wikipedia
-   - `check_training_data_presence` on the site: whether it's in Common Crawl (this one can take 30 seconds)
+   - `check_training_data_presence` on the site: whether it's in Common Crawl
 3. Generate fixes for what's missing:
    - Organization or WebSite schema missing: call `generate_missing_schema`. Ask for the logo URL and official profile links if you don't have them, or leave them in the tool's `to_complete` list.
    - No llms.txt: call `generate_llms_txt`.

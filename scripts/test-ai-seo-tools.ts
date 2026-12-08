@@ -90,10 +90,12 @@ async function live() {
   const ent2 = JSON.parse(await checkEntityPresence({ brand_name: "Newtation", url: "https://newtation.ai" }));
   assert(!ent2.error, `entity Newtation: ${ent2.entity_score}, wikidata ${ent2.wikidata.status}, profiles ${ent2.on_site.profiles_linked.join(",") || "none"}`);
 
-  // Common Crawl's public index is often overloaded; an outage there is reported, not failed.
-  for (const url of ["https://stripe.com", "https://newtation.ai"]) {
-    const cc = JSON.parse(await checkTrainingDataPresence({ url }));
-    assert(!cc.error && typeof cc.robots_txt_allows_ccbot === "boolean", `training data ${url}: ${cc.verdict}${cc.crawl ? ` (${cc.crawl})` : ""}`);
-  }
+  // Read from Common Crawl's static index files, which (unlike its query server) answer Cloudflare.
+  const cc = JSON.parse(await checkTrainingDataPresence({ url: "https://stripe.com" }));
+  assert(/^PRESENT/.test(cc.verdict) && cc.captures.homepage_captured, `training data stripe.com: ${cc.verdict} (${cc.crawl})`);
+  const sub = JSON.parse(await checkTrainingDataPresence({ url: "https://docs.stripe.com" }));
+  assert(sub.captures.sample_pages.every((p: string) => p.startsWith("docs.stripe.com")), "training data for a subdomain counts only that subdomain");
+  const none = JSON.parse(await checkTrainingDataPresence({ url: "https://this-domain-should-not-exist-xyz123.com" }));
+  assert(/^ABSENT/.test(none.verdict) && none.captures.total_records === 0, `training data for an unknown domain: ${none.verdict}`);
 }
 live().catch((e) => { console.error(e); throw e; });

@@ -22,7 +22,7 @@ Make two submissions from the same organization, then pair them:
 | Server URL | `https://mcp.newtation.ai/mcp` |
 | Authentication | None (all tools read public web pages only) |
 | Documentation | https://github.com/Newtation/newtation-mcp#readme |
-| Privacy policy | https://newtation.ai/privacy |
+| Privacy policy | https://newtation.ai/mcp/privacy/ |
 | Support | contact@newtation.ai |
 | Icon | Newtation logo, square PNG |
 
@@ -64,10 +64,46 @@ The plugin's skills are what make Claude reach for Newtation on its own. Their d
 - [x] Every tool has `title` + `readOnlyHint`
 - [x] No sign-in for public-data tools; errors return `isError` with an actionable message
 - [x] Tool descriptions describe behavior only (no promotion, no instructions to call other software)
-- [x] Privacy policy live at https://newtation.ai/privacy
+- [ ] Privacy policy live at https://newtation.ai/mcp/privacy/ (deploy the website first; the page 404s until then)
 - [x] Plugin has README (40+ words), LICENSE, valid manifest
 
-## 2. Other directories (for Cursor, Windsurf, and web discoverability)
+## 2. ChatGPT plugin directory
+
+One listing covers ChatGPT and Codex. OpenAI takes a single ZIP holding the skills and a pointer to the MCP server. Claude approvals don't carry over.
+
+**Who can submit:** an Owner of Newtation's OpenAI organization (or a member with Apps Management Write), after **business verification** as Newtation in [organization settings](https://platform.openai.com/settings/organization/general). Publishing under an unverified name is rejected. Use a project with global data residency (EU-residency projects can't submit).
+**Where:** [platform.openai.com/plugins](https://platform.openai.com/plugins) → **Upload new or existing plugin**.
+**Docs:** [submission](https://developers.openai.com/plugins/deploy/submission) · [guidelines](https://developers.openai.com/plugins/plugin-guidelines) · [MCP review requirements](https://developers.openai.com/plugins/deploy/app-review) · [error reference](https://developers.openai.com/plugins/deploy/submission-errors)
+
+### Steps
+
+1. `npm run package:chatgpt` builds `newtation-ai-seo-openai-submission.zip` from `plugin/` (`plugin.json`, `mcp.json`, `skills/`, `assets/`). The listing text, the five positive and three negative review test cases and the release notes live in [`plugin/plugin.json`](../plugin/plugin.json) under `extensions.com.openai` and are imported with the ZIP.
+2. Upload the ZIP and choose the verified **Newtation** developer identity.
+3. **MCPs → Connect:** server URL `https://mcp.newtation.ai/mcp`, authentication none. The portal shows a domain-verification token. Paste it into `OPENAI_APPS_CHALLENGE` in [`wrangler.jsonc`](../wrangler.jsonc), run `npm run deploy`, confirm `curl https://mcp.newtation.ai/.well-known/openai-apps-challenge` prints exactly the token, then verify the domain and let the tool scan finish.
+4. Record a short video running the five test prompts in ChatGPT with the plugin connected. Add its URL under **Review information → Review details** (or as `review.demo_recording_url` in `plugin.json`).
+5. Clear the findings under **Metadata & Skills** and **MCPs → Issues**, then **Submit for review** and tick the attestations. After the approval email, select **Publish plugin**.
+
+To test before submitting: [chatgpt.com/plugins](https://chatgpt.com/plugins) → **+** → **Add custom MCP server**, then run the test prompts on web and mobile.
+
+### Rules that differ from Claude's
+
+- Name and subtitle are 30 characters at most. Listing text can't mention pricing ("free"), compare with other products or make claims that can't be verified.
+- Skills must read the same for any assistant: no instructions that only make sense in Claude.
+- Every tool sets `readOnlyHint`, `destructiveHint` and `openWorldHint` explicitly, and the portal checks them against behavior.
+- After publication OpenAI rescans the live server daily, so tool changes go live without a new ZIP. Listing or skill changes need a new ZIP with a higher `version`. The server origin (`mcp.newtation.ai`) can't change for a published plugin.
+
+### Before submitting
+
+- [ ] Business verification as Newtation is complete
+- [ ] Current code is deployed (`npm run deploy`)
+- [ ] Domain verification passes and the tool scan shows 17 tools with no issues
+- [ ] The five positive and three negative test cases pass in ChatGPT on web and mobile
+- [ ] Video walkthrough URL added
+- [x] All 17 tools set the three annotation hints
+- [x] Website, support, privacy and MCP terms URLs are live
+- [x] Manifest is within the listing limits; ZIP builds
+
+## 3. Other directories (for Cursor, Windsurf, and web discoverability)
 
 These don't affect Claude's suggestions. They do help people on other MCP clients find Newtation, and listings and roundup articles feed what future AI models learn about it.
 
@@ -80,7 +116,7 @@ These don't affect Claude's suggestions. They do help people on other MCP client
 | Homepage | https://newtation.ai |
 | Repository | https://github.com/Newtation/newtation-mcp |
 | Issues | https://github.com/Newtation/newtation-mcp/issues |
-| Privacy policy | https://newtation.ai/privacy |
+| Privacy policy | https://newtation.ai/mcp/privacy/ |
 | Support email | contact@newtation.ai |
 | License | MIT |
 | Auth | None (free tools) |

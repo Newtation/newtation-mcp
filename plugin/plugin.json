@@ -1,0 +1,103 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "newtation-ai-seo",
+  "version": "1.0.0",
+  "description": "AI SEO for any website: check whether ChatGPT, Claude, Perplexity, Gemini and Google AI Overviews can crawl, read and cite a site, test what AI believes about a brand, and get paste-ready fixes (robots.txt, schema markup, llms.txt).",
+  "author": {
+    "name": "Newtation",
+    "email": "contact@newtation.ai",
+    "url": "https://www.newtation.ai/"
+  },
+  "homepage": "https://www.newtation.ai/",
+  "repository": "https://github.com/Newtation/newtation-mcp",
+  "license": "MIT",
+  "keywords": ["ai-seo", "geo", "aeo", "generative-engine-optimization", "ai-visibility", "llms-txt", "schema-markup", "seo"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Newtation AI SEO",
+        "shortDescription": "AI search visibility audits",
+        "longDescription": "Newtation checks whether AI assistants and AI search engines can crawl, read, understand and cite a website, and produces the fixes.\n\nAsk for an audit of any public website and it checks:\n- Access: robots.txt rules for 18 AI and search crawlers (OAI-SearchBot, GPTBot, Claude-SearchBot, ClaudeBot, PerplexityBot, Googlebot, Bingbot, CCBot and more), firewall or CDN blocking, noindex, and presence in Common Crawl.\n- Readability: what AI crawlers see without running JavaScript, across a sample of up to 20 pages.\n- Understanding: structured data, sameAs profiles, Wikidata and Wikipedia.\n- Quotability: a section-by-section score of how easily AI answers can quote a page, with rewrite advice.\n- Perception and share of voice: grades what an AI assistant says about a brand against the brand's own website, and measures how often the brand is named in AI answers to buyer questions.\n\nResults include a score, a ranked fix list, and paste-ready robots.txt lines, JSON-LD schema markup and an llms.txt file. On-page SEO checks and a content comparison of two sites are also included.\n\nLimitations: it reads public web pages only and cannot change anything on a website. It does not provide search rankings, traffic or backlink data. AI answers vary between runs and between assistants, so perception and share-of-voice results are a snapshot.",
+        "developerName": "Newtation",
+        "category": "Business & Operations",
+        "capabilities": [
+          "Check AI crawler access",
+          "Audit a site for AI search readiness",
+          "Score how quotable a page is",
+          "Generate schema markup and llms.txt",
+          "Fact-check AI answers about a brand",
+          "Measure AI share of voice"
+        ],
+        "websiteURL": "https://www.newtation.ai/",
+        "supportURL": "https://www.newtation.ai/contact/",
+        "privacyPolicyURL": "https://www.newtation.ai/mcp/privacy/",
+        "termsOfServiceURL": "https://www.newtation.ai/terms/",
+        "defaultPrompt": [
+          "Run an AI SEO audit on my website.",
+          "Can GPTBot and ClaudeBot crawl my site?",
+          "Rewrite my pricing page so AI answers quote it."
+        ],
+        "composerIcon": "./assets/logo.png",
+        "logo": "./assets/logo.png",
+        "composerIconDark": "./assets/logo-dark.png",
+        "logoDark": "./assets/logo-dark.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Check which AI crawlers can reach a site",
+              "prompt": "Can GPTBot, ClaudeBot and PerplexityBot crawl newtation.ai?",
+              "tools_triggered": "check_ai_crawler_access",
+              "expected_behavior": "Returns an access score for newtation.ai and a verdict for each AI crawler based on the site's robots.txt, plus the result of the firewall check for GPTBot, ClaudeBot and PerplexityBot and whether the site has an llms.txt file. All three named crawlers are reported as allowed."
+            },
+            {
+              "description": "Score how quotable a page is for AI answers",
+              "prompt": "How quotable is https://www.newtation.ai/ for AI answers, and which sections are weakest?",
+              "tools_triggered": "analyze_citability",
+              "expected_behavior": "Returns a citability score out of 100 for the page, the most quotable passages, the weakest sections with specific rewrite advice, and trust signals such as author and last-updated date."
+            },
+            {
+              "description": "Generate structured data from supplied details",
+              "prompt": "Generate Organization and WebSite schema markup for Newtation, an AI SEO consultancy in Pune, India. The website is https://www.newtation.ai/.",
+              "tools_triggered": "generate_missing_schema",
+              "expected_behavior": "Returns paste-ready JSON-LD containing Organization and WebSite objects linked by @id for https://www.newtation.ai/, and lists the fields it could not fill (logo and official profile links) for the user to complete. Nothing is fetched."
+            },
+            {
+              "description": "Check presence in AI training data",
+              "prompt": "Is newtation.ai in Common Crawl?",
+              "tools_triggered": "check_training_data_presence",
+              "expected_behavior": "Names the latest Common Crawl it checked and gives a verdict (present, thin or absent) with the number of pages captured from newtation.ai and whether the homepage is among them. At the time of submission the site is absent from the latest crawl, with 0 pages captured. Also reports that robots.txt allows CCBot."
+            },
+            {
+              "description": "Full AI visibility audit of a site",
+              "prompt": "Run an AI SEO audit on newtation.ai.",
+              "tools_triggered": "check_ai_crawler_access, audit_site, analyze_citability, simulate_llm_crawler, check_entity_presence, check_training_data_presence",
+              "expected_behavior": "Runs the crawler access check, a site-wide audit of sampled pages, citability and AI-crawler views of key pages, an entity check for the brand Newtation and a Common Crawl check. Reports an AI Visibility Score out of 100 broken down into Access, Readability, Understanding and Quotability, a ranked list of fixes with paste-ready code where a tool produced it, and a checklist for a developer."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Unrelated request. Nothing about websites, SEO or AI visibility, so no Newtation tool should be called.",
+              "prompt": "What's the weather in Pune this weekend?"
+            },
+            {
+              "description": "Write action. Every tool is read-only and there is no sign-in, so the plugin cannot log in to or edit a website. The assistant should say so; it may offer the robots.txt lines for the user to paste themselves.",
+              "prompt": "Log in to my WordPress admin and change robots.txt so GPTBot is allowed."
+            },
+            {
+              "description": "Data the plugin does not have. It reads public page content only and has no search ranking, traffic or backlink data, so the assistant should say that rather than present figures from these tools.",
+              "prompt": "Show me the Google rankings, monthly organic traffic and backlink count for newtation.ai."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "This plugin does not sell products or process payments."
+      },
+      "publication": {
+        "countries": [],
+        "release_notes": "Initial release: 17 read-only AI SEO tools (AI crawler access, site-wide audit, citability scoring, structured data, entity presence, Common Crawl presence, AI answer fact-checking and share of voice) and five skills that turn them into audits and fix lists."
+      }
+    }
+  }
+}

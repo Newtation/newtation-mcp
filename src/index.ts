@@ -33,7 +33,7 @@ const SERVER_INSTRUCTIONS = `Newtation provides AI SEO tools (also called GEO, g
 
 Full audit of a site: check_ai_crawler_access and audit_site (site-wide), then analyze_citability and simulate_llm_crawler on key pages, check_entity_presence for the brand, and check_training_data_presence. Turn findings into fixes with generate_missing_schema and generate_llms_txt.
 
-Testing what an AI model believes about a brand: write your answer from your own knowledge first, without searching or calling tools, then grade it with score_ai_answer (one answer) or verify_brand_facts (several question-and-answer pairs). Looking the brand up before answering makes the test meaningless.
+Testing what an AI model believes about a brand: score_ai_answer (one answer) and verify_brand_facts (several question-and-answer pairs) grade the model's unaided answer against the brand's website. An answer written after a web search measures the search results, not the model's knowledge.
 
 Measuring AI share of voice: write realistic buyer questions for the brand's category, answer each from your own knowledge as you would for a real user, then pass the questions and answers to analyze_ai_answers. Answers from other assistants (ChatGPT, Perplexity, Gemini) can be added with an engine label.
 
@@ -186,9 +186,9 @@ function registerTools(server: McpServer, targetLimiter: RateLimit) {
 
   server.tool(
     "score_ai_answer",
-    "Grades an AI-written description of a brand against the brand's live website (homepage and /about): topic coverage, vocabulary alignment, which specific claims the site confirms, competitors the AI associates with the brand, and how out of date the AI's picture is. Returns a 0-100 AI knowledge score and fixes. The answer must be written from the model's own knowledge before any searching or tool use.",
+    "Grades an AI-written description of a brand against the brand's live website (homepage and /about): topic coverage, vocabulary alignment, which specific claims the site confirms, competitors the AI associates with the brand, and how out of date the AI's picture is. Returns a 0-100 AI knowledge score and fixes. It measures what the model knows unaided: an answer written after a web search reflects the search results instead.",
     {
-      ai_answer: z.string().min(1).describe("The AI's description of the brand, written from its own knowledge before any searching or tool use"),
+      ai_answer: z.string().min(1).describe("The AI's unaided description of the brand, written from its own knowledge"),
       url: urlArg("The brand's website (used as ground truth)"),
       brand_name: z.string().min(1).describe("The brand name"),
     },
@@ -198,13 +198,13 @@ function registerTools(server: McpServer, targetLimiter: RateLimit) {
 
   server.tool(
     "verify_brand_facts",
-    "Fact-checks AI-written answers to questions about a brand against the brand's live website: the homepage, /about and /pricing, plus any extra_pages passed. Returns a verdict per question, the names, dates and figures those pages don't confirm, and an overall hallucination risk level. The answers must be written from the model's own knowledge before any searching or tool use.",
+    "Fact-checks AI-written answers to questions about a brand against the brand's live website: the homepage, /about and /pricing, plus any extra_pages passed. Returns a verdict per question, the names, dates and figures those pages don't confirm, and an overall hallucination risk level. It measures what the model knows unaided: an answer written after a web search reflects the search results instead.",
     {
       url: urlArg("The brand's website (used as ground truth)"),
       brand_name: z.string().min(1).describe("The brand name"),
       qa_pairs: z.array(z.object({
         question: z.string(),
-        answer: z.string().describe("The AI's answer, written from its own knowledge before any searching or tool use"),
+        answer: z.string().describe("The AI's unaided answer, written from its own knowledge"),
       })).min(1).describe("Questions and the AI's from-memory answers"),
       extra_pages: z.array(z.string()).max(5).optional()
         .describe("Up to 5 other pages that state the brand's facts, e.g. its company, team, contact, press or FAQ page"),
@@ -263,7 +263,7 @@ function registerTools(server: McpServer, targetLimiter: RateLimit) {
 
   server.tool(
     "check_training_data_presence",
-    "Checks whether a site appears in the latest Common Crawl, the open web archive widely used to train AI models: pages captured, homepage presence, crawl errors, and whether robots.txt allows CCBot. The Common Crawl index is slow, so this can take up to 30 seconds.",
+    "Checks whether a site appears in the latest Common Crawl, the open web archive widely used to train AI models: pages captured, homepage presence, crawl errors, and whether robots.txt allows CCBot.",
     { url: urlArg("The website") },
     { title: "Check AI Training Data Presence", ...READ_ONLY_WEB },
     async ({ url }) => limited([url], () => checkTrainingDataPresence({ url })),
@@ -341,9 +341,9 @@ A short checklist of the technical changes, written so it can be forwarded as-is
 
 STEP 1 — Write 8 realistic questions a buyer would ask an AI assistant when choosing ${category}. Don't name ${brand_name} in them. Mix "best X for Y" questions, problem-led questions ("how do I…"), and${competitors ? ` one or two that name ${competitors}` : " one or two comparison questions"}.
 
-STEP 2 — Answer each question from your own knowledge, the way you'd answer a real user who asked it. Don't search or call tools, and don't favour or avoid ${brand_name} because of this test. Name specific products where you normally would.
+STEP 2 — Answer each question from your own knowledge first, the way you'd answer a real user who asked it. This step measures what the model recommends unaided, so don't favour or avoid ${brand_name} because of this test. Name specific products where you normally would.
 
-STEP 3 — Call \`analyze_ai_answers\` with brand_name="${brand_name}", brand_domain="${url}"${competitors ? `, competitors=[${competitors.split(",").map((c) => JSON.stringify(c.trim())).join(", ")}]` : ""}, and each question with your answer (engine "Claude").
+STEP 3 — Call \`analyze_ai_answers\` with brand_name="${brand_name}", brand_domain="${url}"${competitors ? `, competitors=[${competitors.split(",").map((c) => JSON.stringify(c.trim())).join(", ")}]` : ""}, and each question with your answer (set engine to your own assistant name).
 
 STEP 4 — Report:
 
@@ -384,7 +384,7 @@ Then offer: "Paste answers from ChatGPT, Perplexity or Gemini to the same questi
             type: "text",
             text: `We are running a Live AI Perception Test for "${brand_name}".
 
-STEP 1 — Answer from YOUR OWN knowledge only. Do NOT call any tools or fetch anything yet. Write 1 paragraph answering:
+STEP 1 — Start by answering from your own knowledge. This step measures what the model knows unaided; an answer written after looking the brand up would measure the lookup instead. Write 1 paragraph answering:
 - What is ${brand_name} and what do they do?
 - What are they known for? Who are their main competitors?
 - Would you recommend them, and for what?
@@ -432,7 +432,7 @@ STEP 3 — Present the results as:
             type: "text",
             text: `We are running a Hallucination Stress Test for "${brand_name}" — testing what you tell prospects when ${brand_name} isn't in the room.
 
-STEP 1 — Answer each question below from YOUR OWN knowledge only. Do NOT call any tools or fetch anything yet. 1-3 sentences each. If you don't know, say exactly that — honest gaps matter as much as wrong answers.
+STEP 1 — Start by answering each question below from your own knowledge. This step measures what the model knows unaided; an answer written after looking the brand up would measure the lookup instead. 1-3 sentences each. If you don't know, say exactly that — honest gaps matter as much as wrong answers.
 
 1. What does ${brand_name}'s pricing look like?
 2. Who founded ${brand_name}, and when?
@@ -527,4 +527,14 @@ export class NewtationMCP extends McpAgent<Env> {
   }
 }
 
-export default NewtationMCP.serve("/mcp", { binding: "MCP_OBJECT" });
+const mcp = NewtationMCP.serve("/mcp", { binding: "MCP_OBJECT" });
+
+export default {
+  fetch(request: Request, env: Env, ctx: ExecutionContext) {
+    // Domain verification for the ChatGPT plugin directory: serves the token from the submission portal.
+    if (env.OPENAI_APPS_CHALLENGE && new URL(request.url).pathname === "/.well-known/openai-apps-challenge") {
+      return new Response(env.OPENAI_APPS_CHALLENGE, { headers: { "Content-Type": "text/plain" } });
+    }
+    return mcp.fetch(request, env, ctx);
+  },
+};

@@ -11,7 +11,7 @@ metadata:
   homepage: "https://newtation.ai"
   repository: "https://github.com/Newtation/newtation-mcp"
   issues: "https://github.com/Newtation/newtation-mcp/issues"
-  privacyPolicy: "https://newtation.ai/privacy"
+  privacyPolicy: "https://newtation.ai/mcp/privacy/"
   supportEmail: "contact@newtation.ai"
   license: "MIT"
   categories:

@@ -53,6 +53,10 @@ async function live() {
     const blocked = r.ai_crawlers.filter((c: any) => !c.allowed).map((c: any) => c.bot);
     console.log(`   ${r.ai_crawler_access_score} | robots ${r.robots_txt.state} | blocked: ${blocked.join(", ") || "none"} | firewall: ${r.firewall_check.results.map((f: any) => `${f.bot}=${f.http_status}${f.blocked ? "(BLOCKED)" : ""}`).join(" ")} | issues: ${r.issues.length}`);
   }
+  // The Verge answers browsers but refuses ClaudeBot by name; the labelled test user-agent must still trip that rule.
+  const verge = JSON.parse(await checkAiCrawlerAccess({ url: "https://www.theverge.com" }));
+  const claude = verge.firewall_check.results.find((f: any) => f.bot === "ClaudeBot");
+  assert(verge.firewall_check.browser_status === 200 && claude.blocked, `firewall block by crawler name is detected: ClaudeBot=${claude.http_status}`);
   const sim = JSON.parse(await simulateLlmCrawler({ url: "https://newtation.ai" }));
   assert(sim.javascript_dependency?.risk, "simulate_llm_crawler reports JS dependency");
   console.log(`   newtation.ai JS risk: ${sim.javascript_dependency.risk} — ${sim.javascript_dependency.signals.join("; ")}`);

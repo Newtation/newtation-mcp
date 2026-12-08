@@ -31,6 +31,10 @@
     { "name": "TARGET_RATE_LIMITER", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } }
   ],
 
+  // ChatGPT plugin directory domain verification: paste the token from platform.openai.com/plugins,
+  // then deploy. Served at /.well-known/openai-apps-challenge; empty means the route returns 404.
+  "vars": { "OPENAI_APPS_CHALLENGE": "" },
+
   "observability": {
     "enabled": true
   },

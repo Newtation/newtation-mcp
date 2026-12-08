@@ -1480,12 +1480,13 @@ const AI_CRAWLERS: AiCrawler[] = [
   { token: "CCBot", operator: "Common Crawl", purpose: "training", powers: "Common Crawl, an open dataset used to train many AI models" },
 ];
 
-// Real user-agent strings for a live check of whether a firewall/CDN treats AI crawlers differently.
-const LIVE_PROBES: { token: string; ua: string }[] = [
-  { token: "GPTBot", ua: "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.1; +https://openai.com/gptbot)" },
-  { token: "ClaudeBot", ua: "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)" },
-  { token: "PerplexityBot", ua: "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)" },
-];
+// User-agents for a live check of whether a firewall/CDN treats AI crawlers differently. Each names
+// this tester and carries the crawler's token, which is what firewall rules match on, so the
+// request is never passed off as coming from the crawler's operator.
+const LIVE_PROBES: { token: string; ua: string }[] = ["GPTBot/1.1", "ClaudeBot/1.0", "PerplexityBot/1.0"].map((bot) => ({
+  token: bot.split("/")[0],
+  ua: `Mozilla/5.0 (compatible; NewtationBot/2.0; +https://newtation.ai; access test as ${bot})`,
+}));
 const BROWSER_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
 type RobotsRule = { allow: boolean; path: string };
@@ -1697,7 +1698,7 @@ export async function checkAiCrawlerAccess(args: { url: string }): Promise<strin
       ai_crawlers: crawlers,
       firewall_check: {
         note: browserOk
-          ? "Fetched the page as a normal browser and as each AI crawler. 'blocked' means the site answered the browser but refused or challenged the crawler."
+          ? "Fetched the page with a normal browser user-agent and with a labelled test user-agent carrying each AI crawler's name. 'blocked' means the site answered the browser but refused or challenged the crawler's name. Firewalls that check a crawler's IP address aren't tested."
           : `Inconclusive: the site also refused a normal browser request from our server (HTTP ${page.status}), so this check can't tell whether AI crawlers are treated differently. Check your CDN/firewall bot settings directly.`,
         browser_status: page.status,
         results: firewall,
@@ -2405,13 +2406,82 @@ export async function checkEntityPresence(args: { brand_name: string; url: strin
 
 // ─── check_training_data_presence ────────────────────────────────────────────
 
+// Common Crawl's query server (index.commoncrawl.org) refuses connections from Cloudflare,
+// so captures are read from the static index files it publishes for bulk use.
+const CC_INDEX = "https://data.commoncrawl.org/cc-index/collections";
+const CC_MAX_CAPTURES = 500;
+
+async function ccFetch(url: string, range?: [number, number]): Promise<Response> {
+  const res = await fetch(url, {
+    headers: { "User-Agent": API_UA, ...(range ? { Range: `bytes=${range[0]}-${range[1]}` } : {}) },
+    // Cloudflare's cache can answer a range request with the whole file; skip it so the range reaches the origin.
+    // @ts-expect-error -- the installed workers-types predate fetch's `cache` option, which the runtime supports.
+    cache: "no-store",
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+  });
+  // The index files are hundreds of MB: a reply that ignores the range can't be read.
+  if (range && res.status !== 206) {
+    await res.body?.cancel();
+    throw new Error(`range not honoured (HTTP ${res.status}, ${res.headers.get("content-length") ?? "?"} bytes, encoding ${res.headers.get("content-encoding") ?? "none"})`);
+  }
+  return res;
+}
+
+/**
+ * Looks a domain up in one crawl's index. The index is sorted by reversed host name
+ * ("docs.stripe.com" is "com,stripe,docs)/...") and stored as gzip blocks of 3000 lines;
+ * cluster.idx lists the first key, file, offset and length of each block.
+ * Returns null if the crawl has no index files.
+ */
+async function commonCrawlCaptures(crawlId: string, host: string): Promise<{ url: string; status: string }[] | null> {
+  const base = `${CC_INDEX}/${crawlId}/indexes`;
+  const head = await fetch(`${base}/cluster.idx`, { method: "HEAD", headers: { "User-Agent": API_UA }, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+  const size = Number(head.headers.get("content-length"));
+  if (!head.ok || !size) return null;
+
+  const key = host.split(".").reverse().join(",");
+  const inDomain = (line: string) => line.startsWith(`${key})`) || line.startsWith(`${key},`);
+
+  // Binary search cluster.idx by byte range for the block where the domain's keys start.
+  const PROBE = 8192;
+  let lo = 0, hi = size;
+  while (hi - lo > 16 * PROBE) {
+    const mid = Math.floor((lo + hi) / 2);
+    const firstFullLine = (await (await ccFetch(`${base}/cluster.idx`, [mid, mid + PROBE - 1])).text()).split("\n")[1] ?? "";
+    if (firstFullLine < `${key})`) lo = mid; else hi = mid;
+  }
+  const entries = (await (await ccFetch(`${base}/cluster.idx`, [lo, Math.min(size, hi + PROBE) - 1])).text()).split("\n");
+  if (lo > 0) entries.shift();
+  entries.pop();
+  let start = 0;
+  while (start + 1 < entries.length && entries[start + 1] < `${key})`) start++;
+  const blocks = [entries[start], ...entries.slice(start + 1, start + 3).filter(inDomain)];
+
+  const captures: { url: string; status: string }[] = [];
+  for (const block of blocks) {
+    const [, file, offset, length] = block.split("\t");
+    const res = await ccFetch(`${base}/${file}`, [Number(offset), Number(offset) + Number(length) - 1]);
+    if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
+    const text = await new Response(res.body.pipeThrough(new DecompressionStream("gzip"))).text();
+    for (const line of text.split("\n")) {
+      if (!inDomain(line)) continue;
+      try {
+        const record = JSON.parse(line.slice(line.indexOf("{")));
+        captures.push({ url: record.url, status: record.status });
+      } catch { /* malformed line */ }
+      if (captures.length >= CC_MAX_CAPTURES) return captures;
+    }
+  }
+  return captures;
+}
+
 export async function checkTrainingDataPresence(args: { url: string }): Promise<string> {
   try {
     const site = normalizeUrl(args.url);
     const host = bareHost(site.hostname);
 
-    const [collRes, robots] = await Promise.all([
-      fetchJson("https://index.commoncrawl.org/collinfo.json", 15000).catch(() => null),
+    const [listing, robots] = await Promise.all([
+      ccFetch(`${CC_INDEX}/index.html`).then((r) => (r.ok ? r.text() : "")).catch(() => ""),
       fetchRobots(site.origin),
     ]);
     const ccbotAllowed = robotsAllows(robots, "CCBot", "/").allowed;
@@ -2424,38 +2494,32 @@ export async function checkTrainingDataPresence(args: { url: string }): Promise<
       recommended_actions: ccbotAllowed ? [] : [ccbotBlockedAction],
     }, null, 2);
 
-    const crawls: { id: string; name: string; "cdx-api": string }[] = Array.isArray(collRes?.data) ? collRes!.data : [];
+    // Crawl ids sort by date ("CC-MAIN-2026-47"). Newest first; fall back to the one before if its index isn't published yet.
+    const crawls = [...new Set(listing.match(/CC-MAIN-\d{4}-\d{2}/g) ?? [])].sort().reverse();
     if (!crawls.length) return indexUnavailable("its crawl list didn't load");
 
-    // Newest crawl first; fall back to the previous one if the index server times out.
     let crawl = crawls[0];
-    let lines: string[] | null = null;
-    let found = true;
-    let lastProblem = "no response";
-    for (const c of crawls.slice(0, 3)) {
+    let records: { url: string; status: string }[] | null = null;
+    let lastProblem = "no index files";
+    for (const c of crawls.slice(0, 2)) {
       try {
-        const r = await fetchJson(`${c["cdx-api"]}?url=${encodeURIComponent(host)}&matchType=domain&output=json&limit=500&fl=url,status`, 25000);
-        crawl = c;
-        if (r.status === 404) { lines = []; found = false; break; }
-        if (r.status >= 400) { lastProblem = `HTTP ${r.status}`; continue; }
-        lines = r.text.split("\n").filter(Boolean);
-        break;
+        records = await commonCrawlCaptures(c, host);
+        if (records) { crawl = c; break; }
       } catch (e: any) {
-        lastProblem = e?.name === "TimeoutError" ? "timed out" : "connection failed";
+        lastProblem = e?.name === "TimeoutError" ? "timed out" : e?.message ?? "connection failed";
       }
     }
-    if (lines === null) return indexUnavailable(lastProblem);
+    if (records === null) return indexUnavailable(lastProblem);
 
-    const records = lines.map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean) as { url: string; status: string }[];
     const statusCounts: Record<string, number> = {};
     records.forEach((r) => { statusCounts[r.status] = (statusCounts[r.status] ?? 0) + 1; });
     const ok = records.filter((r) => r.status === "200");
     const uniquePages = [...new Set(ok.map((r) => normForCompare(r.url)))];
     const homepageCaptured = ok.some((r) => { try { const u = new URL(r.url); return bareHost(u.hostname) === host && (u.pathname === "/" || u.pathname === ""); } catch { return false; } });
     const blockedCaptures = (statusCounts["403"] ?? 0) + (statusCounts["429"] ?? 0) + (statusCounts["503"] ?? 0);
-    const capped = records.length >= 500;
+    const capped = records.length >= CC_MAX_CAPTURES;
 
-    const verdict = !found || !ok.length
+    const verdict = !ok.length
       ? "ABSENT: no pages from this site were captured in the latest Common Crawl."
       : uniquePages.length < 10 && !capped
         ? `THIN: only ${uniquePages.length} page(s) captured in the latest Common Crawl.`
@@ -2469,7 +2533,7 @@ export async function checkTrainingDataPresence(args: { url: string }): Promise<
 
     return JSON.stringify({
       site: host,
-      crawl: crawl.name,
+      crawl,
       verdict,
       why_it_matters: "Common Crawl is an open archive of the web and one of the most widely used sources of AI training data. If your site isn't in it, models trained on it learn less about you. AI companies also run their own crawlers (GPTBot, ClaudeBot, Google-Extended), so this is one strong signal, not the full picture.",
       captures: {
