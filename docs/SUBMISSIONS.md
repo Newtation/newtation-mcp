@@ -129,28 +129,30 @@ These don't affect Claude's suggestions. They do help people on other MCP client
 - **80 char:** Free AI SEO toolkit: check if ChatGPT, Claude and Perplexity can crawl and cite you.
 - **160 char:** Newtation checks whether AI crawlers can reach, read and understand your site, tests what AI believes about your brand, and hands you paste-ready fixes. Free.
 
-### Smithery (smithery.ai)
+### Official MCP Registry (do this first)
 
-**Submit at:** https://smithery.ai/new. The manifest is [`smithery.yaml`](../smithery.yaml); point Smithery at the GitHub repo.
+Several directories import from it: Glama, PulseMCP (once it reopens), mcp.directory and GitHub's MCP Registry. The manifest is [`server.json`](../server.json) (name `io.github.Newtation/newtation-mcp`). `mcp-publisher login github` can't publish to an organization namespace yet, so log in with a GitHub token that has `read:org` (classic) or Organization → Members: read (fine-grained), created by a Newtation org owner:
 
-### mcp.so
-
-**Submit at:** https://mcp.so/submit. Type: Remote (HTTP), Auth: none, Categories: SEO, Marketing, Analytics. Use the detail description above.
-
-### Glama.ai
-
-**Submit at:** https://glama.ai/mcp/servers/add. Glama scrapes GitHub, so set the repo topics: `mcp`, `mcp-server`, `claude`, `ai-seo`, `geo`, `aeo`, `llms-txt`.
-
-### PulseMCP
-
-**Submit at:** https://www.pulsemcp.com/submit. Same repo prep as Glama.
-
-### modelcontextprotocol/servers PR
-
-Fork https://github.com/modelcontextprotocol/servers, then add this to "Community Servers" (alphabetical):
-
-```markdown
-- **[Newtation](https://github.com/Newtation/newtation-mcp)** - AI SEO: check whether ChatGPT, Claude and Perplexity can crawl, read and cite a site (robots.txt for 18 AI bots, JS rendering, schema), test what AI believes about a brand, and generate robots.txt, JSON-LD and llms.txt fixes.
+```bash
+brew install mcp-publisher
+mcp-publisher login github --token <TOKEN>
+mcp-publisher publish
 ```
 
-PR title: `Add Newtation MCP server (AI SEO)`
+Raise `version` in `server.json` with each release and publish again.
+
+### Status (December 9, 2026)
+
+| Directory | How | Status |
+|-----------|-----|--------|
+| mcpservers.org | Free form, no account | Submitted Dec 9; review within 2 weeks |
+| mcp.directory | Free form, no account | Submitted Dec 9; review within 24 hours |
+| API Tracker (apitracker.io/submit) | Free form, email verification | Sent Dec 9; click the link sent to contact@newtation.ai |
+| MCP Server Hub (mcpserverhub.com/submit) | Free form with reCAPTCHA | Needs a person to complete the CAPTCHA and submit |
+| Glama | Account, or imports from the official registry | Repo topics set Dec 9; publish to the registry |
+| awesome-mcp.com | GitHub sign-in | Not submitted |
+| Smithery | Proxy and accounts shut down Oct 31, 2026; now a curated list | Closed to submissions |
+| PulseMCP | Submissions paused; imports from the official registry | Publish to the registry |
+| mcp.so | Paid only ($39) | Not submitted |
+| MCP Market | Free queue (4–6 weeks) or $29; the form only offered paid | Not submitted |
+| modelcontextprotocol/servers | README list no longer maintained; replaced by the official registry | N/A |
