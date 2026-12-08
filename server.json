@@ -1,0 +1,10 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Newtation/newtation-mcp",
+  "title": "Newtation AI SEO",
+  "description": "AI SEO: check if ChatGPT, Claude and Perplexity can crawl, read and cite a site, and get fixes.",
+  "websiteUrl": "https://newtation.ai",
+  "repository": { "url": "https://github.com/Newtation/newtation-mcp", "source": "github" },
+  "version": "3.1.0",
+  "remotes": [{ "type": "streamable-http", "url": "https://mcp.newtation.ai/mcp" }]
+}
