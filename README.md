@@ -22,7 +22,7 @@ No sign-in, no API keys, free. Every tool reads public web pages only and change
 
 **Server URL:** `https://mcp.newtation.ai/mcp`
 
-**Claude (claude.ai and Claude Desktop):** Settings → Connectors → **Add custom connector** → paste the server URL.
+**Claude (claude.ai and Claude Desktop):** find **Newtation AI SEO** in the Connectors Directory and select **Connect**. To add it by hand instead: Settings → Connectors → **Add custom connector** → paste the server URL.
 
 **Claude Code:**
 

@@ -8,6 +8,8 @@ Copy-paste-ready fields for each directory.
 
 This is the only listing Claude itself uses. When someone mentions AI SEO and hasn't connected a matching tool, Claude searches this directory and shows a **Connect** card. Smithery, mcp.so, Glama, the open MCP Registry and the GitHub servers list do **not** feed it.
 
+**Status (December 22, 2026):** the MCP connector (1a) is live as **Newtation AI SEO**. The plugin bundle (1b) doesn't show up in plugin search yet; check its status in the portal, then pair the two.
+
 **Who can submit:** any paid Claude plan (Pro, Max, Team, Enterprise). On Team/Enterprise, an Owner.
 **Where:** [claude.ai/directory/manage](https://claude.ai/directory/manage) → **Submit new**.
 **Docs:** [submission](https://claude.com/docs/connectors/building/submission) · [review criteria](https://claude.com/docs/connectors/building/review-criteria) · [plugins](https://claude.com/docs/plugins/submit)
@@ -59,12 +61,12 @@ The plugin's skills are what make Claude reach for Newtation on its own. Their d
 
 ### Before submitting
 
-- [ ] `mcp.newtation.ai` is live (`npm run deploy`; the zone must be in the same Cloudflare account as the Worker)
+- [x] `mcp.newtation.ai` is live (`npm run deploy`; the zone must be in the same Cloudflare account as the Worker)
 - [ ] Every tool tested through [MCP Inspector](https://modelcontextprotocol.io/docs/tools/inspector) and as a custom connector in Claude (the portal asks you to confirm this)
 - [x] Every tool has `title` + `readOnlyHint`
 - [x] No sign-in for public-data tools; errors return `isError` with an actionable message
 - [x] Tool descriptions describe behavior only (no promotion, no instructions to call other software)
-- [ ] Privacy policy live at https://newtation.ai/mcp/privacy/ (deploy the website first; the page 404s until then)
+- [x] Privacy policy live at https://newtation.ai/mcp/privacy/
 - [x] Plugin has README (40+ words), LICENSE, valid manifest
 
 ## 2. ChatGPT plugin directory
