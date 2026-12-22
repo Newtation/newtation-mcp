@@ -133,6 +133,8 @@ These don't affect Claude's suggestions. They do help people on other MCP client
 
 ### Official MCP Registry (do this first)
 
+**Status:** v3.1.0 published December 23, 2026 (IST), from a one-off GitHub Actions run in this repo. That route needs no personal token: a job with `id-token: write` runs `mcp-publisher login github-oidc`, then `mcp-publisher publish` ([docs](https://github.com/modelcontextprotocol/registry/blob/main/docs/modelcontextprotocol-io/github-actions.mdx)). The token steps below also work.
+
 Several directories import from it: Glama, PulseMCP (once it reopens), mcp.directory and GitHub's MCP Registry. The manifest is [`server.json`](../server.json) (name `io.github.Newtation/newtation-mcp`). `mcp-publisher login github` can't publish to an organization namespace yet, so log in with a GitHub token that has `read:org` (classic) or Organization → Members: read (fine-grained), created by a Newtation org owner:
 
 ```bash
@@ -143,18 +145,25 @@ mcp-publisher publish
 
 Raise `version` in `server.json` with each release and publish again.
 
-### Status (December 9, 2026)
+### Status (December 23, 2026)
 
 | Directory | How | Status |
 |-----------|-----|--------|
-| mcpservers.org | Free form, no account | Submitted Dec 9; review within 2 weeks |
-| mcp.directory | Free form, no account | Submitted Dec 9; review within 24 hours |
+| mcpservers.org | Free form, no account | Live |
+| mcp.directory | Free form, no account | Submitted Dec 9; not listed as of Dec 23 |
+| MCP Collection (mcpcollection.com) | Free form, no account | Submitted Dec 23; reviewed by hand, reply goes to contact@newtation.ai |
+| MCP Shelf (mcpshelf.co) | Free form, no account | Submitted Dec 23; passed checks, live in about 4 weeks |
+| MCP Catalog (mcpcatalog.dev) | Free form, no account | Submitted Dec 23; in review |
+| MCPServer.cc | Free form, no account | Submitted Dec 23; in review |
+| MCP Pub (mcp.pub) | Free form, no account | Submitted Dec 23; in review |
+| AllMCPs (allmcps.com) | Added without a submission from us | Awaiting their review; claiming it needs an account |
+| mcptry, allMCPservers, The MCP Index | Import from the official registry (within a day) | Not showing yet on Dec 23 |
 | API Tracker (apitracker.io/submit) | Free form, email verification | Sent Dec 9; click the link sent to contact@newtation.ai |
 | MCP Server Hub (mcpserverhub.com/submit) | Free form with reCAPTCHA | Needs a person to complete the CAPTCHA and submit |
-| Glama | Account, or imports from the official registry | Repo topics set Dec 9; publish to the registry |
+| Glama | Account, or imports from the official registry | Registry entry published Dec 23; not listed yet |
 | awesome-mcp.com | GitHub sign-in | Not submitted |
 | Smithery | Proxy and accounts shut down Oct 31, 2026; now a curated list | Closed to submissions |
-| PulseMCP | Submissions paused; imports from the official registry | Publish to the registry |
+| PulseMCP | Submissions paused; imports from the official registry | Registry entry published Dec 23; not checked (site blocks automated checks) |
 | mcp.so | Paid only ($39) | Not submitted |
 | MCP Market | Free queue (4–6 weeks) or $29; the form only offered paid | Not submitted |
 | modelcontextprotocol/servers | README list no longer maintained; replaced by the official registry | N/A |
