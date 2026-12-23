@@ -1,4 +1,4 @@
-# Newtation MCP — AI SEO for Claude
+# Newtation AI SEO — AI visibility and SEO audit MCP server
 
 > Find out whether ChatGPT, Claude, Perplexity, Gemini and Google AI Overviews can find, read and cite your website, and get the fixes.
 
@@ -6,7 +6,7 @@
 [![MCP](https://img.shields.io/badge/MCP-Streamable_HTTP-green)](https://modelcontextprotocol.io)
 [![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-orange)](https://developers.cloudflare.com/workers/)
 
-Newtation is a remote MCP server for **AI SEO**, also called GEO (generative engine optimization) or AEO (answer engine optimization). Its 17 free tools check every layer that decides whether AI answers mention you:
+Newtation is a remote MCP server for **AI SEO** and **AI search visibility**, also called GEO (generative engine optimization) or AEO (answer engine optimization). Its 17 free tools run an SEO audit of every layer that decides whether AI answers mention you:
 
 1. **Access:** can AI crawlers reach the site? It checks robots.txt for 18 AI bots, firewall/CDN blocking, noindex, and whether the site is in Common Crawl training data.
 2. **Readability:** can they read it without running JavaScript, across the whole site?
@@ -22,7 +22,7 @@ No sign-in, no API keys, free. Every tool reads public web pages only and change
 
 **Server URL:** `https://mcp.newtation.ai/mcp`
 
-**Claude (claude.ai and Claude Desktop):** find **Newtation AI SEO** in the Connectors Directory and select **Connect**. To add it by hand instead: Settings → Connectors → **Add custom connector** → paste the server URL.
+**Claude (claude.ai and Claude Desktop):** open [**Newtation AI SEO** in Claude's connector directory](https://claude.ai/directory/connectors/newtation-ai-seo) and select **Connect to Claude**. To add it by hand instead: Settings → Connectors → **Add custom connector** → paste the server URL.
 
 **Claude Code:**
 

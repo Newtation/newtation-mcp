@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "newtation-ai-seo",
-  "version": "1.0.0",
-  "description": "AI SEO for any website: check whether ChatGPT, Claude, Perplexity, Gemini and Google AI Overviews can crawl, read and cite a site, test what AI believes about a brand, and get paste-ready fixes (robots.txt, schema markup, llms.txt).",
+  "version": "1.0.1",
+  "description": "AI visibility and SEO audit for any website: check whether ChatGPT, Claude, Perplexity, Gemini and Google AI Overviews can crawl, read and cite a site, test what AI believes about a brand, and get paste-ready fixes (robots.txt, schema markup, llms.txt).",
   "author": {
     "name": "Newtation",
     "email": "contact@newtation.ai",
@@ -11,12 +11,12 @@
   "homepage": "https://www.newtation.ai/",
   "repository": "https://github.com/Newtation/newtation-mcp",
   "license": "MIT",
-  "keywords": ["ai-seo", "geo", "aeo", "generative-engine-optimization", "ai-visibility", "llms-txt", "schema-markup", "seo"],
+  "keywords": ["ai-seo", "geo", "aeo", "generative-engine-optimization", "ai-visibility", "llms-txt", "schema-markup", "seo", "seo-audit", "ai-search"],
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "Newtation AI SEO",
-        "shortDescription": "AI search visibility audits",
+        "shortDescription": "AI visibility and SEO audits",
         "longDescription": "Newtation checks whether AI assistants and AI search engines can crawl, read, understand and cite a website, and produces the fixes.\n\nAsk for an audit of any public website and it checks:\n- Access: robots.txt rules for 18 AI and search crawlers (OAI-SearchBot, GPTBot, Claude-SearchBot, ClaudeBot, PerplexityBot, Googlebot, Bingbot, CCBot and more), firewall or CDN blocking, noindex, and presence in Common Crawl.\n- Readability: what AI crawlers see without running JavaScript, across a sample of up to 20 pages.\n- Understanding: structured data, sameAs profiles, Wikidata and Wikipedia.\n- Quotability: a section-by-section score of how easily AI answers can quote a page, with rewrite advice.\n- Perception and share of voice: grades what an AI assistant says about a brand against the brand's own website, and measures how often the brand is named in AI answers to buyer questions.\n\nResults include a score, a ranked fix list, and paste-ready robots.txt lines, JSON-LD schema markup and an llms.txt file. On-page SEO checks and a content comparison of two sites are also included.\n\nLimitations: it reads public web pages only and cannot change anything on a website. It does not provide search rankings, traffic or backlink data. AI answers vary between runs and between assistants, so perception and share-of-voice results are a snapshot.",
         "developerName": "Newtation",
         "category": "Business & Operations",

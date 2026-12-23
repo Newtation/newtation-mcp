@@ -531,9 +531,14 @@ const mcp = NewtationMCP.serve("/mcp", { binding: "MCP_OBJECT" });
 
 export default {
   fetch(request: Request, env: Env, ctx: ExecutionContext) {
+    const { pathname } = new URL(request.url);
     // Domain verification for the ChatGPT plugin directory: serves the token from the submission portal.
-    if (env.OPENAI_APPS_CHALLENGE && new URL(request.url).pathname === "/.well-known/openai-apps-challenge") {
+    if (env.OPENAI_APPS_CHALLENGE && pathname === "/.well-known/openai-apps-challenge") {
       return new Response(env.OPENAI_APPS_CHALLENGE, { headers: { "Content-Type": "text/plain" } });
+    }
+    // People who open the bare domain in a browser go to the setup page.
+    if (request.method === "GET" && pathname === "/") {
+      return Response.redirect("https://www.newtation.ai/mcp/", 302);
     }
     return mcp.fetch(request, env, ctx);
   },
