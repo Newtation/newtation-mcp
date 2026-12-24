@@ -24,4 +24,4 @@ Newtation checks your robots.txt and firewall against 18 AI crawlers, audits pag
 
 ## Data
 
-The connector fetches the public web pages you ask about (plus their robots.txt, sitemap and llms.txt), and looks up the brand in public Wikidata and Common Crawl indexes. Share-of-voice analysis uses the answers supplied by the assistant. The tools do not change anything on your site. Privacy policy: https://www.newtation.ai/privacy/. Support: https://www.newtation.ai/contact/.
+The connector fetches the public web pages you ask about (plus their robots.txt, sitemap and llms.txt), and looks up the brand in public Wikidata and Common Crawl indexes. Share-of-voice analysis uses the answers supplied by the assistant. The tools do not change anything on your site. [Privacy policy](https://www.newtation.ai/mcp/privacy/) and [support](https://www.newtation.ai/contact/).

@@ -7,5 +7,9 @@
   "homepage": "https://newtation.ai",
   "repository": "https://github.com/Newtation/newtation-mcp",
   "license": "MIT",
+  "documentationUrl": "https://www.newtation.ai/mcp/",
+  "supportUrl": "https://www.newtation.ai/contact/",
+  "privacyPolicyUrl": "https://www.newtation.ai/mcp/privacy/",
+  "termsOfServiceUrl": "https://www.newtation.ai/mcp/terms/",
   "keywords": ["ai-seo", "geo", "aeo", "generative-engine-optimization", "ai-visibility", "llms-txt", "schema-markup", "seo", "seo-audit", "ai-search"]
 }
