@@ -56,6 +56,7 @@ Make two submissions from the same organization, then pair them:
 - **Repository:** `Newtation/newtation-mcp` (must be public)
 - **Plugin path:** `plugin`
 - Run **Validate** in the portal and fix anything marked Blocking. Locally: `claude plugin validate ./plugin` (passes).
+- Keep `plugin/` free of images and fonts other than `.claude-plugin/icon.png`, and don't name an image file in any text there. The directory's automated review refuses the version otherwise. ChatGPT's logos and manifest live in `chatgpt/` for this reason.
 - After both are approved, pair the plugin with the connector listing.
 
 The plugin's skills are what make Claude reach for Newtation on its own. Their descriptions list the trigger phrases: AI SEO, GEO, AEO, AI visibility, "why doesn't ChatGPT mention my brand", llms.txt, GPTBot and so on. To widen what triggers them, edit the `description:` line in `plugin/skills/*/SKILL.md` and raise `version` in `plugin/.claude-plugin/plugin.json`.
@@ -80,7 +81,7 @@ One listing covers ChatGPT and Codex. OpenAI takes a single ZIP holding the skil
 
 ### Steps
 
-1. `npm run package:chatgpt` builds `newtation-ai-seo-openai-submission.zip` from `plugin/` (`plugin.json`, `mcp.json`, `skills/`, `assets/`). The listing text, the five positive and three negative review test cases and the release notes live in [`plugin/plugin.json`](../plugin/plugin.json) under `extensions.com.openai` and are imported with the ZIP.
+1. `npm run package:chatgpt` builds `newtation-ai-seo-openai-submission.zip` from `chatgpt/` (`plugin.json`, `mcp.json`, `assets/`) and `plugin/` (`README.md`, `LICENSE`, `skills/`). The listing text, the five positive and three negative review test cases and the release notes live in [`chatgpt/plugin.json`](../chatgpt/plugin.json) under `extensions.com.openai` and are imported with the ZIP.
 2. Upload the ZIP and choose the verified **Newtation** developer identity.
 3. **MCPs → Connect:** server URL `https://mcp.newtation.ai/mcp`, authentication none. The portal shows a domain-verification token. Paste it into `OPENAI_APPS_CHALLENGE` in [`wrangler.jsonc`](../wrangler.jsonc), run `npm run deploy`, confirm `curl https://mcp.newtation.ai/.well-known/openai-apps-challenge` prints exactly the token, then verify the domain and let the tool scan finish.
 4. Record a short video running the five test prompts in ChatGPT with the plugin connected. Add its URL under **Review information → Review details** (or as `review.demo_recording_url` in `plugin.json`).
